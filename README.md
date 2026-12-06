@@ -11,7 +11,6 @@ Les pixels du capteur infrarouge répondent légèrement différemment à un mê
 1. Connecter une seule caméra FLIR compatible GigE Vision. Fermer les applications qui l’utilisent. Le code Python choisit la première caméra détectée et le code MATLAB attend une seule adresse IP.
 2. Installer le SDK Spinnaker et son interface Python PySpin dans un environnement Python compatible avec MATLAB. Vérifier que MATLAB dispose de la prise en charge GigE Vision et des fonctions de sélection de région de l’Image Processing Toolbox.
 3. Dans `sensor_flir.m`, adapter le chemin Windows passé à `pyenv` pour désigner l’exécutable Python de cet environnement. Placer les deux scripts dans le dossier courant de MATLAB.
-4. **Dans la version fournie**, remplacer `imwrite(I,` par `imwrite(IR,` avant de lancer la série. La variable contenant l’image s’appelle `IR`. Avec `I`, MATLAB s’arrête à la première sauvegarde.
 
 ## Réaliser les dix mesures
 
@@ -23,7 +22,7 @@ MATLAB ouvre ensuite la caméra en `Mono16`. Pour chaque température de référ
 
 1. Saisir la température lue au thermomètre, en °C. MATLAB capture alors une image.
 2. Tracer un rectangle sur la plaque dans l’image affichée. Pour comparer les mesures, sélectionner la même zone physique à chaque température.
-3. MATLAB calcule la moyenne des valeurs de pixels dans le rectangle, l’affiche et l’associe à la température saisie. Après la correction de sauvegarde indiquée ci-dessus, il écrit l’image complète sous le nom `calib_T<température>.png`. Deux saisies identiques utilisent le même nom de fichier.
+3. MATLAB calcule la moyenne des valeurs de pixels dans le rectangle, l’affiche et l’associe à la température saisie. Il enregistre l’image complète sous le nom `calib_T<température>.png`. Deux saisies identiques utilisent le même nom de fichier.
 
 ## Lire la courbe
 

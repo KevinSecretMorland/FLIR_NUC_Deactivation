@@ -40,7 +40,7 @@ for i = 1:10  % changer 5 selon le nombre de températures
     grayLevel(end+1) = meanGray;
 
     % Sauvegarde image
-    imwrite(I, ['calib_T' num2str(T) '.png']);
+    imwrite(IR, ['calib_T' num2str(T) '.png']);
 end
 
 % Nettoyage
