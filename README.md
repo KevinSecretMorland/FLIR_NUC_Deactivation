@@ -1,31 +1,31 @@
-# Calibration thermique d’une caméra FLIR avec MATLAB et PySpin
+# FLIR thermal camera calibration with MATLAB and PySpin
 
-Ce projet relie la température mesurée au thermomètre au niveau de gris moyen d’une zone de la plaque observée. MATLAB pilote la série d’acquisitions. Avant la première image, il lance le script Python qui désactive la correction automatique de non-uniformité (NUC).
+This project relates the mean gray level in a selected region of a plate to the plate temperature measured with a thermometer. MATLAB captures the images. Before the first capture, it runs a Python script to disable automatic non-uniformity correction (NUC).
 
-## Pourquoi régler le NUC avant la mesure ?
+## Why disable automatic NUC before calibration?
 
-Les pixels du capteur infrarouge répondent légèrement différemment à un même signal. Le NUC compense une partie de ces écarts. Si la caméra déclenche une correction entre deux acquisitions, le niveau de gris d’une même zone peut changer et perturber la calibration. Désactiver le déclenchement automatique évite cette source de variation, au prix de défauts fixes potentiellement plus visibles.
+Infrared sensor pixels respond slightly differently to the same signal. NUC compensates for some of these differences. If the camera applies a correction between captures, the gray level in the same region can change even when the plate temperature stays constant. Disabling automatic NUC avoids this source of variation, although fixed-pattern noise may become more visible.
 
-## Préparer l’acquisition
+## Set up the camera and software
 
-1. Connecter une seule caméra FLIR compatible GigE Vision. Fermer les applications qui l’utilisent. Le code Python choisit la première caméra détectée et le code MATLAB attend une seule adresse IP.
-2. Installer le SDK Spinnaker et son interface Python PySpin dans un environnement Python compatible avec MATLAB. Vérifier que MATLAB dispose de la prise en charge GigE Vision et des fonctions de sélection de région de l’Image Processing Toolbox.
-3. Dans `sensor_flir.m`, adapter le chemin Windows passé à `pyenv` pour désigner l’exécutable Python de cet environnement. Placer les deux scripts dans le dossier courant de MATLAB.
+1. Connect one GigE Vision-compatible FLIR camera and close any applications using it. The Python script selects the first camera it detects, and the MATLAB script expects a single camera IP address.
+2. Install the Spinnaker SDK and its Python interface, PySpin, for a Python environment compatible with MATLAB. MATLAB also needs GigE Vision support and the region selection functions from Image Processing Toolbox.
+3. In `sensor_flir.m`, update the Windows path passed to `pyenv` so it points to the Python executable for that environment. Place both scripts in the current MATLAB folder.
 
-## Réaliser les dix mesures
+## Collect ten calibration measurements
 
-Dans MATLAB, exécuter `sensor_flir`. Le script ferme la session Python précédente, configure Python en mode `OutOfProcess` et exécute `Deactivate.py`. PySpin initialise la caméra, lit le nœud GenICam `NUCMode` et sélectionne l’entrée `Off` si la valeur courante est différente de zéro. Il désinitialise ensuite la caméra et vide la liste des périphériques. L’appel explicite à `ReleaseInstance()` est commenté dans cette version.
+Run `sensor_flir` in MATLAB. The script terminates any previous Python session, configures Python to run in `OutOfProcess` mode, and calls `Deactivate.py`. PySpin initializes the camera, reads the GenICam `NUCMode` node, and selects `Off` if the current value is nonzero. It then deinitializes the camera and clears the device list. The explicit call to `ReleaseInstance()` is commented out.
 
-Le test suppose que la valeur entière zéro correspond à `Off`. Vérifier cette correspondance sur le modèle utilisé, ainsi que la présence du nœud et son accès en écriture. Le script suppose que la caméra conserve ce réglage entre sa fermeture par PySpin et son ouverture par MATLAB.
+The Python script assumes that zero means `Off`. Check that this mapping applies to your camera model and that the node is present and writable. The procedure also assumes that the camera retains this setting after PySpin closes it and MATLAB reopens it.
 
-MATLAB ouvre ensuite la caméra en `Mono16`. Pour chaque température de référence :
+MATLAB opens the camera in `Mono16` format. Repeat the following steps for each reference temperature.
 
-1. Saisir la température lue au thermomètre, en °C. MATLAB capture alors une image.
-2. Tracer un rectangle sur la plaque dans l’image affichée. Pour comparer les mesures, sélectionner la même zone physique à chaque température.
-3. MATLAB calcule la moyenne des valeurs de pixels dans le rectangle, l’affiche et l’associe à la température saisie. Il enregistre l’image complète sous le nom `calib_T<température>.png`. Deux saisies identiques utilisent le même nom de fichier.
+1. Enter the thermometer reading in °C when prompted. MATLAB then captures an image.
+2. Draw a rectangle over the plate in the displayed image. Select the same physical region at each temperature so the measurements are comparable.
+3. MATLAB displays the mean gray level within the rectangle, pairs it with the temperature you entered, and saves the full image as `calib_T<temperature>.png`. Entering the same temperature twice produces the same filename and overwrites the earlier image.
 
-## Lire la courbe
+## Read the calibration curve
 
-Le graphique place le niveau de gris moyen **G** en abscisse et la température de référence **T** en ordonnée. Les points représentent les dix mesures. La droite rouge en tirets correspond à l’ajustement par moindres carrés **T = a × G + b**. MATLAB conserve la pente dans `p(1)` et l’ordonnée à l’origine dans `p(2)`. Les mesures restent dans les vecteurs `grayLevel` et `temperature` de l’espace de travail.
+The plot shows mean gray level **G** on the horizontal axis and reference temperature **T** in °C on the vertical axis. Each point represents one of the ten measurements. The dashed red line shows the least-squares fit **T = a × G + b**. MATLAB stores the slope **a** in `p(1)` and the intercept **b** in `p(2)`. The measured values remain in the workspace vectors `grayLevel` and `temperature`.
 
-La description du NUC et du passage de PySpin à MATLAB s’appuie sur *Rôle de Deactivate.py dans l’acquisition FLIR* (16 août 2026, sections 1 à 4.1).
+The explanation of NUC and the handover from PySpin to MATLAB is based on *Rôle de Deactivate.py dans l’acquisition FLIR* (August 16, 2026, sections 1–4.1).
